@@ -1,0 +1,22 @@
+# Built artifacts - rebuild with `make build` (the bronze layer IS committed)
+data/warehouse/
+transform/target/
+transform/logs/
+transform/dbt_packages/
+.dagster_home/
+dagster_home/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets
+.env
+
+# Editors / OS
+.vscode/
+.DS_Store
+Thumbs.db
