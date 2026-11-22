@@ -1,0 +1,14 @@
+version: 2
+
+seeds:
+  - name: weather_zones
+    description: ERCOT weather zones (EIA sub-balancing authorities) and a representative city for weather.
+    columns:
+      - name: zone_code
+        data_tests: [unique, not_null]
+
+  - name: fuel_types
+    description: EIA fuel codes mapped to fuel groups, renewable and carbon-free flags.
+    columns:
+      - name: fuel_code
+        data_tests: [unique, not_null]

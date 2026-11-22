@@ -1,0 +1,7 @@
+# Run config for a backfill - reload Winter Storm Uri (February 2021):
+#   dagster job execute -m orchestration.definitions -j daily_refresh -c orchestration/backfill_example.yaml
+ops:
+  bronze_layer:
+    config:
+      start: "2021-02-01"
+      end: "2021-02-28"

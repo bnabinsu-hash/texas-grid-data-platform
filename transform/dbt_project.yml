@@ -1,0 +1,40 @@
+name: texas_grid
+version: "1.0.0"
+config-version: 2
+profile: texas_grid
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  local_timezone: "America/Chicago"
+  # incremental models re-process this many days, because EIA revises recent hours
+  incremental_lookback_days: 3
+
+models:
+  texas_grid:
+    staging:
+      +materialized: view
+      +schema: silver
+    intermediate:
+      +materialized: view
+      +schema: silver
+    marts:
+      +materialized: table
+      +schema: gold
+
+seeds:
+  texas_grid:
+    +schema: reference
+
+data_tests:
+  texas_grid:
+    +store_failures: false
+
+flags:
+  send_anonymous_usage_stats: false

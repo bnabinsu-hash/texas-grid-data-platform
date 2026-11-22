@@ -1,0 +1,94 @@
+version: 2
+models:
+- name: stg_eia__zone_demand
+  description: >
+    Hourly demand per ERCOT weather zone. `reported_mwh` is the raw EIA value; `demand_mwh` is NULL when
+    the reading is missing, non-positive, or a spike/dip versus the zone's surrounding 25 hours (see `quality_flag`).
+  data_tests:
+  - unique_combination:
+      arguments:
+        columns:
+        - zone_code
+        - period_utc
+  columns:
+  - name: period_utc
+    description: Start of the hour, UTC.
+    data_tests:
+    - not_null
+  - name: zone_code
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('weather_zones')
+          field: zone_code
+  - name: quality_flag
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - ok
+          - missing_or_non_positive
+          - spike
+          - dip
+  - name: demand_mwh
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 60000
+- name: stg_eia__grid_hourly
+  description: ERCOT-wide demand, day-ahead forecast, net generation and interchange per UTC hour.
+  columns:
+  - name: period_utc
+    data_tests:
+    - not_null
+    - unique
+  - name: demand_mwh
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 120000
+        config:
+          severity: warn
+- name: stg_eia__fuel_mix
+  description: Hourly ERCOT net generation by fuel, labelled from the fuel_types seed.
+  data_tests:
+  - unique_combination:
+      arguments:
+        columns:
+        - fuel_code
+        - period_utc
+  columns:
+  - name: fuel_code
+    description: EIA fuel code. Codes missing from the fuel_types seed are reported as warnings.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fuel_types')
+          field: fuel_code
+        config:
+          severity: warn
+- name: stg_openmeteo__weather
+  description: Hourly weather for each zone's representative city.
+  data_tests:
+  - unique_combination:
+      arguments:
+        columns:
+        - zone_code
+        - period_utc
+  columns:
+  - name: temp_f
+    data_tests:
+    - not_null
+    - value_between:
+        arguments:
+          min_value: -20
+          max_value: 125
+  - name: humidity_pct
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 100

@@ -1,0 +1,27 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: >
+      Raw API rows landed by the ingestion layer (ingest/) as Parquet files,
+      partitioned by year and month under data/bronze/<table>/.
+    meta:
+      external_location: "read_parquet('{{ env_var('BRONZE_PATH', '../data/bronze') }}/{name}/*/*.parquet')"
+    loaded_at_field: period
+    freshness:
+      warn_after: {count: 2, period: day}
+      error_after: {count: 5, period: day}
+    tables:
+      - name: eia_zone_demand
+        description: EIA hourly demand (MWh) for each ERCOT weather zone. One row per zone per UTC hour.
+      - name: eia_grid_hourly
+        description: >
+          EIA ERCOT-wide hourly series. `type` is D (demand), DF (day-ahead demand forecast),
+          NG (net generation) or TI (total interchange with neighboring grids).
+      - name: eia_fuel_mix
+        description: EIA ERCOT hourly net generation (MWh) by fuel type.
+      - name: weather_hourly
+        description: Open-Meteo hourly historical weather for one representative city per weather zone.
+        freshness:            # the weather archive lags real time by about 5 days
+          warn_after: {count: 8, period: day}
+          error_after: {count: 14, period: day}

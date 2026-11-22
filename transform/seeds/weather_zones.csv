@@ -1,0 +1,9 @@
+zone_code,zone_name,city,latitude,longitude,region_type
+COAS,Coast,Houston,29.76,-95.37,Gulf Coast
+EAST,East,Tyler,32.35,-95.30,East Texas
+FWES,Far West,Midland,31.99,-102.08,Permian Basin
+NCEN,North Central,Dallas,32.78,-96.80,DFW Metroplex
+NRTH,North,Wichita Falls,33.91,-98.49,North Texas
+SCEN,South Central,Austin,30.27,-97.74,Central Texas
+SOUT,Southern,Corpus Christi,27.80,-97.40,South Texas
+WEST,West,Abilene,32.45,-99.73,West Texas

@@ -1,0 +1,10 @@
+.git
+.github
+.env
+data/warehouse
+transform/target
+transform/logs
+.dagster_home
+__pycache__
+.pytest_cache
+images

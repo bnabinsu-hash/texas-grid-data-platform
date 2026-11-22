@@ -1,0 +1,15 @@
+fuel_code,fuel_name,fuel_group,is_renewable,is_carbon_free
+NG,Natural gas,Gas,false,false
+COL,Coal,Coal,false,false
+OIL,Petroleum,Other fossil,false,false
+NUC,Nuclear,Nuclear,false,true
+WND,Wind,Wind,true,true
+SUN,Solar,Solar,true,true
+WAT,Hydro,Hydro,true,true
+BAT,Battery storage,Storage,false,false
+PS,Pumped storage,Storage,false,false
+SNB,Solar with battery,Solar,true,true
+GEO,Geothermal,Other renewable,true,true
+OTH,Other,Other,false,false
+UNK,Unknown,Other,false,false
+UES,Unknown energy storage,Storage,false,false

@@ -1,10 +1,11 @@
-name: ingest
+name: daily-refresh
 
-# Daily incremental load of EIA grid data + Open-Meteo weather into the bronze
-# layer (data/bronze/), committed back to the repo. Can also backfill a range.
+# Every day: run the Dagster `daily_refresh` job - incremental bronze load from
+# EIA + Open-Meteo, then dbt build (silver + gold models and every data test).
+# New bronze data is committed back to the repo. Can also backfill a date range.
 on:
   schedule:
-    - cron: "23 11 * * *"      # every day, 11:23 UTC (5:23 am Central)
+    - cron: "23 11 * * *"      # 11:23 UTC (5:23 am Central)
   workflow_dispatch:
     inputs:
       start:
@@ -27,9 +28,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  ingest:
+  refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    env:
+      BRONZE_PATH: ${{ github.workspace }}/data/bronze
+      WAREHOUSE_PATH: ${{ github.workspace }}/data/warehouse/grid.duckdb
     steps:
       - uses: actions/checkout@v5
 
@@ -37,24 +41,27 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: requirements-ingest.txt
+          cache-dependency-path: requirements.txt
 
       - name: Install dependencies
-        run: pip install -r requirements-ingest.txt
+        run: pip install -r requirements.txt
 
-      - name: Load bronze layer
+      - name: Run Dagster job (bronze load -> dbt build)
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
           START: ${{ github.event.inputs.start }}
           END: ${{ github.event.inputs.end }}
         run: |
+          (cd transform && dbt parse --quiet)
           if [ -n "$START" ]; then
-            python -m ingest.run --start "$START" --end "${END:-$START}"
+            printf 'ops:\n  bronze_layer:\n    config:\n      start: "%s"\n      end: "%s"\n' "$START" "${END:-$START}" > /tmp/run_config.yaml
+            dagster job execute -m orchestration.definitions -j daily_refresh -c /tmp/run_config.yaml
           else
-            python -m ingest.run
+            dagster job execute -m orchestration.definitions -j daily_refresh
           fi
 
-      - name: Commit new data
+      - name: Commit new bronze data
+        if: always()             # keep newly loaded data even if a data test failed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -62,7 +69,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No new data"
           else
-            git commit -m "Ingest: $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+            git commit -m "Daily refresh: $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
             git pull --rebase
             git push
           fi

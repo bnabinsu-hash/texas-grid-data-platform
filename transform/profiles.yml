@@ -1,0 +1,7 @@
+texas_grid:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('WAREHOUSE_PATH', '../data/warehouse/grid.duckdb') }}"
+      threads: 4

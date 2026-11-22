@@ -1,0 +1,23 @@
+# One command to run the platform locally:
+#   cp .env.example .env      # then paste your EIA API key into .env
+#   docker compose up --build
+# Dagster UI  -> http://localhost:3000
+# Dashboard   -> http://localhost:8501
+services:
+  dagster:
+    build: .
+    env_file: .env
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data            # bronze lake + warehouse persist on your machine
+
+  dashboard:
+    build: .
+    command: ["streamlit", "run", "dashboard/app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - dagster
