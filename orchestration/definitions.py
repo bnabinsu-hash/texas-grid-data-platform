@@ -15,6 +15,7 @@ Every dbt test becomes a Dagster asset check, so a failing data test stops
 downstream models and shows up in the UI.
 """
 import os
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -22,6 +23,11 @@ import dagster as dg
 from dagster_dbt import DbtCliResource, DbtProject, dbt_assets
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+# Import at load time: Dagster only puts the project on sys.path while it loads
+# this module, so an import inside a step's subprocess would fail.
+from ingest import run as ingest  # noqa: E402
 os.environ.setdefault("BRONZE_PATH", str(ROOT / "data" / "bronze"))
 os.environ.setdefault("WAREHOUSE_PATH", str(ROOT / "data" / "warehouse" / "grid.duckdb"))
 Path(os.environ["WAREHOUSE_PATH"]).parent.mkdir(parents=True, exist_ok=True)
@@ -51,8 +57,6 @@ class IngestConfig(dg.Config):
     ],
 )
 def bronze_layer(context: dg.AssetExecutionContext, config: IngestConfig):
-    from ingest import run as ingest
-
     start = date.fromisoformat(config.start) if config.start else None
     end = date.fromisoformat(config.end) if config.end else None
     context.log.info("bronze load: %s", f"backfill {start} -> {end or start}" if start else "incremental")
