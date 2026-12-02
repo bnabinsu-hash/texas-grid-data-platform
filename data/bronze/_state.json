@@ -1,26 +1,26 @@
 {
   "eia_fuel_mix": {
-    "last_run_at": "2026-12-01T13:31:18+00:00",
+    "last_run_at": "2026-12-02T13:42:32+00:00",
     "last_run_inserted": 192,
-    "last_run_updated": 584,
-    "loaded_through": "2026-12-01T05:00:00+00:00"
+    "last_run_updated": 48,
+    "loaded_through": "2026-12-02T05:00:00+00:00"
   },
   "eia_grid_hourly": {
-    "last_run_at": "2026-12-01T13:30:08+00:00",
-    "last_run_inserted": 127,
-    "last_run_updated": 252,
-    "loaded_through": "2026-12-01T13:00:00+00:00"
+    "last_run_at": "2026-12-02T13:36:56+00:00",
+    "last_run_inserted": 96,
+    "last_run_updated": 39,
+    "loaded_through": "2026-12-02T13:00:00+00:00"
   },
   "eia_zone_demand": {
-    "last_run_at": "2026-12-01T13:29:19+00:00",
-    "last_run_inserted": 383,
-    "last_run_updated": 584,
-    "loaded_through": "2026-11-30T06:00:00+00:00"
+    "last_run_at": "2026-12-02T13:31:15+00:00",
+    "last_run_inserted": 192,
+    "last_run_updated": 583,
+    "loaded_through": "2026-12-01T06:00:00+00:00"
   },
   "weather_hourly": {
-    "last_run_at": "2026-12-01T13:31:18+00:00",
+    "last_run_at": "2026-12-02T13:42:33+00:00",
     "last_run_inserted": 192,
     "last_run_updated": 768,
-    "loaded_through": "2026-11-25T23:00:00+00:00"
+    "loaded_through": "2026-11-26T23:00:00+00:00"
   }
 }
